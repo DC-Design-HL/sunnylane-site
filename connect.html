@@ -4,10 +4,10 @@
 <title>Sunny Lane Uploader</title>
 <link rel="icon" type="image/png" href="icon-192.png">
 <link rel="apple-touch-icon" href="icon-1024.png">
-<link rel="stylesheet" href="style.css?v=4">
+<link rel="stylesheet" href="style.css?v=5">
 <main>
   <h1>Sunny Lane Uploader</h1>
-  <p>Sign in here once. The Sunny Lane Publisher, which runs on our own computer, then sends finished episodes to our own TikTok account as drafts.</p>
+  <p>Sign in here once. The Sunny Lane Publisher, which runs on our own computer, then sends finished episodes to our own TikTok account, as drafts or as posts made on the <a href="post.html">Post page</a>.</p>
 
   <h2>Connect the account</h2>
   <p>This opens TikTok's own permission screen. TikTok asks you what to allow, and you can remove
@@ -21,7 +21,7 @@
 <script>
   var CLIENT_KEY = "sbawhh108ervp068b8";
   var REDIRECT   = "https://dc-design-hl.github.io/sunnylane-site/oauth-callback.html";
-  var SCOPES     = "user.info.basic,user.info.profile,user.info.stats,video.list,video.upload";
+  var SCOPES     = "user.info.basic,user.info.profile,user.info.stats,video.list,video.upload,video.publish";
   document.getElementById('connect').addEventListener('click', function (e) {
     e.preventDefault();
     var state = Math.random().toString(36).slice(2);

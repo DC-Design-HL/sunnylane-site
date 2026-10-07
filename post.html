@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Post to TikTok · Sunny Lane Uploader</title>
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-1024.png">
+<link rel="stylesheet" href="style.css?v=5">
+<style>
+  .panel{border:1px solid var(--line);border-radius:12px;padding:20px;background:#fff;margin:0 0 18px}
+  .panel h2{margin:0 0 12px;font-size:17px}
+  .who{display:flex;align-items:center;gap:14px}
+  .who img{width:48px;height:48px;border-radius:50%;object-fit:cover;background:var(--line)}
+  .who b{display:block;font-size:17px}
+  .who span{color:var(--muted);font-size:14px}
+  .grid{display:grid;gap:20px;grid-template-columns:minmax(0,220px) minmax(0,1fr)}
+  @media (max-width:640px){.grid{grid-template-columns:1fr}}
+  video{width:100%;max-width:220px;aspect-ratio:9/16;background:#000;border-radius:10px}
+  label.f{display:block;font-weight:600;font-size:14px;margin:16px 0 6px}
+  label.f:first-child{margin-top:0}
+  select,textarea,input[type=text]{width:100%;font:inherit;padding:9px 10px;border:1px solid var(--line);
+    border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:84px;resize:vertical}
+  .checks label{display:inline-flex;align-items:center;gap:6px;margin:0 18px 6px 0;font-size:15px}
+  .checks label.off{color:var(--muted)}
+  .note{font-size:13px;color:var(--muted);margin:6px 0 0}
+  .switch{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .opt{margin:12px 0 0 2px}
+  .opt label{display:flex;gap:8px;align-items:flex-start;margin:8px 0;font-size:15px}
+  .opt label.off{color:var(--muted)}
+  .opt small{display:block;color:var(--muted);font-size:13px}
+  .label-line{margin:10px 0 0;font-size:14px;font-weight:600}
+  .post{background:#d6173f;color:#fff;border:0;font:inherit;font-weight:700;padding:12px 26px;
+    border-radius:8px;cursor:pointer}
+  .post:disabled{opacity:.45;cursor:not-allowed}
+  .ok{color:#2f7d34;font-weight:600}
+  .err{color:#b3261e;font-weight:600}
+  [hidden]{display:none!important}
+  @media (prefers-color-scheme:dark){
+    .panel{background:#221c16}
+    select,textarea,input[type=text]{background:#191512}
+    .ok{color:#8fd18f}.err{color:#ff8a80}
+  }
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="bar">
+<img class="mark" src="icon-192.png" alt="" width="40" height="40">
+<span class="brand">Sunny Lane Uploader</span>
+<nav><a href="./">Home</a><a href="terms.html">Terms</a><a href="privacy.html">Privacy</a></nav>
+</div></div></header>
+<main><div class="wrap">
+
+<h1>Post to TikTok</h1>
+<p class="lede">Post a finished Sunny Lane episode to our own TikTok account.</p>
+
+<p id="offline" class="panel" hidden>The Sunny Lane Publisher is not running on this computer.
+  This page works together with the Publisher, which keeps the TikTok sign-in on our own machine.</p>
+
+<!-- Step 1: connect (only when the Publisher has no TikTok sign-in yet) -->
+<section id="connect" class="panel" hidden>
+  <h2>Connect the account</h2>
+  <p>Sign in on the <a href="connect.html">Connect page</a>, then paste the one-time code here.</p>
+  <label class="f" for="code">One-time code</label>
+  <input type="text" id="code" autocomplete="off" placeholder="Paste the code">
+  <p><button class="post" id="connect-btn" type="button">Connect</button> <span id="connect-msg"></span></p>
+</section>
+
+<!-- Step 2: the posting form -->
+<section id="form" hidden>
+  <div class="panel">
+    <div class="who">
+      <img id="avatar" alt="" hidden>
+      <div><b id="nickname"></b><span>Posting to this TikTok account</span></div>
+    </div>
+  </div>
+
+  <div class="panel grid">
+    <div>
+      <label class="f" for="episode">Episode</label>
+      <select id="episode"></select>
+      <p style="margin:12px 0 0"><video id="preview" controls playsinline muted></video></p>
+      <p class="note" id="duration"></p>
+    </div>
+    <div>
+      <label class="f" for="title">Caption</label>
+      <textarea id="title" maxlength="2200"></textarea>
+
+      <label class="f" for="privacy">Who can view this video</label>
+      <select id="privacy"><option value="" selected disabled>Choose who can see this post</option></select>
+
+      <label class="f">Allow users to</label>
+      <div class="checks">
+        <label id="l-comment"><input type="checkbox" id="allow-comment"> Comment</label>
+        <label id="l-duet"><input type="checkbox" id="allow-duet"> Duet</label>
+        <label id="l-stitch"><input type="checkbox" id="allow-stitch"> Stitch</label>
+      </div>
+      <p class="note" id="interaction-note" hidden>Greyed-out options are turned off in this account's TikTok settings.</p>
+
+      <p class="note" style="margin-top:14px">This video will be labelled as AI-generated on TikTok.</p>
+    </div>
+  </div>
+
+  <div class="panel">
+    <div class="switch">
+      <div><b>Disclose video content</b>
+        <small class="note" style="display:block">Turn on to disclose that this video promotes goods or services in exchange for something of value. Your video could promote yourself, a third party, or both.</small></div>
+      <input type="checkbox" id="disclose" role="switch" aria-label="Disclose video content">
+    </div>
+    <div class="opt" id="disclose-opts" hidden>
+      <label id="l-brand"><input type="checkbox" id="your-brand">
+        <span>Your brand<small>You are promoting yourself or your own business.</small></span></label>
+      <label id="l-branded"><input type="checkbox" id="branded">
+        <span>Branded content<small>You are promoting another brand or a third party.</small></span></label>
+      <p class="note" id="branded-note" hidden>Branded content visibility cannot be set to private.</p>
+      <p class="label-line" id="label-line"></p>
+    </div>
+  </div>
+
+  <p id="declaration"></p>
+  <p><span id="post-wrap"><button class="post" id="post" type="button" disabled>Post</button></span></p>
+  <p class="note" id="post-hint"></p>
+  <p id="status" aria-live="polite"></p>
+</section>
+
+</div></main>
+<footer><div class="wrap"><a href="privacy.html">Privacy</a> &middot; <a href="terms.html">Terms</a></div></footer>
+
+<script>
+// The Publisher runs on our own computer and holds every credential. This page holds none.
+var API = 'http://127.0.0.1:8765';
+var MUSIC = 'https://www.tiktok.com/legal/page/global/music-usage-confirmation/en';
+var BC_POLICY = 'https://www.tiktok.com/legal/page/global/bc-policy/en';
+var PRIVACY_LABELS = {PUBLIC_TO_EVERYONE: 'Everyone', MUTUAL_FOLLOW_FRIENDS: 'Friends',
+  FOLLOWER_OF_CREATOR: 'Followers', SELF_ONLY: 'Only me'};
+var STATUS_TEXT = {PROCESSING_UPLOAD: 'Uploading to TikTok…', PROCESSING_DOWNLOAD: 'TikTok is receiving the video…',
+  SEND_TO_USER_INBOX: 'Sent to the TikTok inbox.', PUBLISH_COMPLETE: 'Posted. It may take a few minutes to appear on the profile.',
+  FAILED: 'TikTok could not post this video.'};
+var creator = null, episodes = [], durationOk = false, posting = false;
+var $ = function (id) { return document.getElementById(id); };
+
+function call(path, body) {
+  var opt = body === undefined ? {} : {method: 'POST', headers: {'Content-Type': 'application/json'},
+                                        body: JSON.stringify(body)};
+  return fetch(API + path, opt).then(function (r) {
+    return r.text().then(function (t) {
+      var j; try { j = JSON.parse(t); } catch (e) { j = {error: t || ('HTTP ' + r.status)}; }
+      if (!r.ok && !j.error) j.error = 'HTTP ' + r.status;
+      return j;
+    });
+  }).catch(function () { return {error: 'The Sunny Lane Publisher is not reachable.', offline: true}; });
+}
+
+function link(text, href) {
+  var a = document.createElement('a'); a.href = href; a.target = '_blank'; a.rel = 'noopener';
+  a.textContent = text; return a;
+}
+
+function render() {
+  var privacy = $('privacy').value;
+  if (privacy === 'SELF_ONLY') $('branded').checked = false;
+  var disclose = $('disclose').checked, brand = $('your-brand').checked, branded = $('branded').checked;
+  $('disclose-opts').hidden = !disclose;
+
+  // Branded content cannot be private: each choice greys out the other.
+  var selfOnly = $('privacy').querySelector('option[value="SELF_ONLY"]');
+  if (selfOnly) selfOnly.disabled = disclose && branded;
+  $('branded').disabled = privacy === 'SELF_ONLY';
+  $('l-branded').className = $('branded').disabled ? 'off' : '';
+  $('l-branded').title = $('branded').disabled ? 'Branded content visibility cannot be set to private.' : '';
+  $('branded-note').hidden = !(disclose && (branded || privacy === 'SELF_ONLY'));
+
+  var label = '';
+  if (disclose && branded) label = "Your video will be labeled as 'Paid partnership'";
+  else if (disclose && brand) label = "Your video will be labeled as 'Promotional content'";
+  $('label-line').textContent = label;
+
+  var d = $('declaration'); d.textContent = '';
+  if (disclose && branded) {
+    d.append("By posting, you agree to TikTok's ", link('Branded Content Policy', BC_POLICY), ' and ',
+             link('Music Usage Confirmation', MUSIC), '.');
+  } else {
+    d.append("By posting, you agree to TikTok's ", link('Music Usage Confirmation', MUSIC), '.');
+  }
+
+  var needsChoice = disclose && !brand && !branded;
+  $('post').disabled = posting || !privacy || needsChoice || !durationOk;
+  var hint = needsChoice ? 'You need to indicate if your content promotes yourself, a third party, or both.' : '';
+  $('post-wrap').title = hint;
+  $('post-hint').textContent = hint;
+}
+
+function setInteraction(id, labelId, disabled) {
+  $(id).checked = false; $(id).disabled = !!disabled;
+  $(labelId).className = disabled ? 'off' : '';
+}
+
+function showEpisode() {
+  var e = episodes[$('episode').selectedIndex]; if (!e) return;
+  $('preview').src = API + '/video/' + encodeURIComponent(e.name);
+  $('title').value = e.caption || '';
+  durationOk = false; $('duration').textContent = ''; render();
+}
+
+$('preview').addEventListener('error', function () {
+  durationOk = false; $('duration').className = 'note err';
+  $('duration').textContent = 'The preview could not load, so this video cannot be posted from here.'; render();
+});
+
+$('preview').addEventListener('loadedmetadata', function () {
+  var d = $('preview').duration, max = creator.max_video_post_duration_sec;
+  durationOk = !max || d <= max;
+  $('duration').textContent = Math.round(d) + ' seconds' + (durationOk ? '' :
+    ' — too long: this account can post up to ' + max + ' seconds.');
+  $('duration').className = durationOk ? 'note' : 'note err';
+  render();
+});
+
+function showForm(c) {
+  creator = c;
+  $('nickname').textContent = c.creator_nickname || c.creator_username || '';
+  if (c.creator_avatar_url) { $("avatar").src = c.creator_avatar_url; $("avatar").hidden = false; }
+  (c.privacy_level_options || []).forEach(function (p) {
+    var o = document.createElement('option'); o.value = p; o.textContent = PRIVACY_LABELS[p] || p;
+    $('privacy').appendChild(o);
+  });
+  setInteraction('allow-comment', 'l-comment', c.comment_disabled);
+  setInteraction('allow-duet', 'l-duet', c.duet_disabled);
+  setInteraction('allow-stitch', 'l-stitch', c.stitch_disabled);
+  $('interaction-note').hidden = !(c.comment_disabled || c.duet_disabled || c.stitch_disabled);
+  call('/api/episodes').then(function (r) {
+    episodes = r.episodes || [];
+    episodes.forEach(function (e) {
+      var o = document.createElement('option'); o.textContent = e.name + ' (' + e.mb + ' MB)';
+      $('episode').appendChild(o);
+    });
+    showEpisode();
+  });
+  $('connect').hidden = true; $('form').hidden = false; render();
+}
+
+function start() {
+  call('/api/creator').then(function (c) {
+    if (c.offline) { $('offline').hidden = false; return; }
+    if (c.error) { $('offline').hidden = false; $('offline').textContent = c.error; return; }
+    if (!c.connected) { $('connect').hidden = false; return; }
+    showForm(c);
+  }).catch(function () { $('offline').hidden = false; });
+}
+
+$('connect-btn').onclick = function () {
+  var m = $('connect-msg'); m.className = ''; m.textContent = 'Connecting…';
+  call('/api/connect', {code: $('code').value.trim()}).then(function (r) {
+    if (r.error) { m.className = 'err'; m.textContent = r.error; return; }
+    m.className = 'ok'; m.textContent = 'Connected.'; start();
+  });
+};
+
+['privacy', 'disclose', 'your-brand', 'branded'].forEach(function (id) { $(id).onchange = render; });
+$('episode').onchange = showEpisode;
+
+$('post').onclick = function () {
+  var s = $('status'), b = $('post');
+  posting = true; b.disabled = true; s.className = '';
+  s.textContent = 'Sending to TikTok. After it is posted, it may take a few minutes to process and be visible on the profile.';
+  var disclose = $('disclose').checked;
+  call('/api/post', {
+    episode: episodes[$('episode').selectedIndex].name, title: $('title').value,
+    privacy_level: $('privacy').value, allow_comment: $('allow-comment').checked,
+    allow_duet: $('allow-duet').checked, allow_stitch: $('allow-stitch').checked,
+    disclose: disclose, your_brand: disclose && $('your-brand').checked, branded_content: disclose && $('branded').checked
+  }).then(function (r) {
+    if (r.error) { s.className = 'err'; s.textContent = r.error; posting = !!r.cannot_post; render(); return; }
+    poll(r.publish_id, 0);
+  });
+};
+
+function poll(id, n) {
+  call('/api/status?publish_id=' + encodeURIComponent(id)).then(function (r) {
+    var s = $('status'), st = r.status;
+    if (r.error) { s.className = 'err'; s.textContent = r.error; return; }
+    s.textContent = (STATUS_TEXT[st] || ('TikTok says: ' + st)) +
+      (st === 'FAILED' && r.fail_reason ? ' (' + r.fail_reason + ')' : '') +
+      (st === 'PUBLISH_COMPLETE' || st === 'FAILED' ? '' : ' It may take a few minutes to process and be visible on the profile.');
+    s.className = st === 'PUBLISH_COMPLETE' ? 'ok' : st === 'FAILED' ? 'err' : '';
+    if (st === 'PUBLISH_COMPLETE' || st === 'FAILED') return;
+    if (n < 60) setTimeout(function () { poll(id, n + 1); }, 5000);
+    else s.textContent = 'TikTok is still processing the video. Check the profile in a few minutes.';
+  });
+}
+
+start();
+</script>
+</body>
+</html>
